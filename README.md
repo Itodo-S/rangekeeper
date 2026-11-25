@@ -111,7 +111,13 @@ cd contracts && forge test    # 77 tests; the vault runs against a fork of the r
 - **Full loop** (4, forked): the vault's real logs fed to the reactive contract, and its real callback payload fed back.
 - **Range maths** (11, with fuzzing).
 
-<!-- MUTATION -->
+**Do the tests notice when a guard breaks?** [`mutate.py`](contracts/test/mutation/mutate.py) breaks the contracts in 52 ways, one at a time, in a throwaway copy: drop the dwell, let anyone trigger a re-range, pay principal out as fees, and so on. [`mutation.json`](mutation.json) names the test that caught each one.
+
+| Caught | Survived | Cannot change behaviour |
+|---|---|---|
+| 51 | 0 | 1 (a redundant check, explained in the script) |
+
+The first pass was worse: 12 survived. One removed the owner check on withdrawing lREACT, another lost the funds when a re-mint failed. The contracts had those guards, but no test would have noticed them going. A later mutant showed nothing proved that a hostile token could not re-enter and be paid twice, so that attack is now a test. The script counts a mutant as caught only when a test fails for its own reasons, not on compile errors or RPC trouble.
 
 ## Contracts
 

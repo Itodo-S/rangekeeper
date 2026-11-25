@@ -1,0 +1,513 @@
+{
+  "generatedAt": "2026-11-25T14:26:46.196103+00:00",
+  "tally": {
+    "KILLED": 51,
+    "SURVIVED": 0,
+    "EQUIVALENT": 1,
+    "INCONCLUSIVE": 0,
+    "INVALID": 0
+  },
+  "mutants": [
+    {
+      "name": "react-anyone",
+      "file": "src/RangekeeperReactive.sol",
+      "breaks": "anyone may call react()",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_react_onlySystem"
+      ]
+    },
+    {
+      "name": "wrong-chain",
+      "file": "src/RangekeeperReactive.sol",
+      "breaks": "events from any chain are trusted",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_ignoresLogsFromStrangers"
+      ]
+    },
+    {
+      "name": "fake-vault",
+      "file": "src/RangekeeperReactive.sol",
+      "breaks": "any contract can pose as the vault",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_ignoresLogsFromStrangers"
+      ]
+    },
+    {
+      "name": "fake-pool",
+      "file": "src/RangekeeperReactive.sol",
+      "breaks": "swaps from unwatched pools are processed",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_swapInUnwatchedPool_leavesNoTrace"
+      ]
+    },
+    {
+      "name": "cross-pool",
+      "file": "src/RangekeeperReactive.sol",
+      "breaks": "one pool's price moves another pool's positions",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_onePoolsPrice_neverMovesAnotherPoolsPosition"
+      ]
+    },
+    {
+      "name": "cron-chain",
+      "file": "src/RangekeeperReactive.sol",
+      "breaks": "a Cron lookalike on another chain is trusted",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_cronLookalikeOnAnotherChain_isIgnored"
+      ]
+    },
+    {
+      "name": "no-dwell",
+      "file": "src/RangekeeperReactive.sol",
+      "breaks": "acts on wicks",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_cronLookalikeOnAnotherChain_isIgnored",
+        "test_dwell_waitsThenFiresOnCron",
+        "test_dwell_wickIsIgnoredAndCronStops"
+      ]
+    },
+    {
+      "name": "budget-off-by-one",
+      "file": "src/RangekeeperReactive.sol",
+      "breaks": "one request too many per day",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_budget_capsRequestsPerDay"
+      ]
+    },
+    {
+      "name": "budget-never-resets",
+      "file": "src/RangekeeperReactive.sol",
+      "breaks": "budget never comes back",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_budget_capsRequestsPerDay"
+      ]
+    },
+    {
+      "name": "double-request",
+      "file": "src/RangekeeperReactive.sol",
+      "breaks": "asks again while a request is in flight",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_maxCallbacksPerReaction",
+        "test_pendingTimeout_allowsRetry",
+        "test_pending_blocksDuplicateRequests"
+      ]
+    },
+    {
+      "name": "stuck-pending",
+      "file": "src/RangekeeperReactive.sol",
+      "breaks": "a lost callback blocks the position forever",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_pendingTimeout_allowsRetry"
+      ]
+    },
+    {
+      "name": "wick-not-forgotten",
+      "file": "src/RangekeeperReactive.sol",
+      "breaks": "dwell keeps counting after a return",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_dwell_wickIsIgnoredAndCronStops"
+      ]
+    },
+    {
+      "name": "buffer-ignored",
+      "file": "src/RangekeeperReactive.sol",
+      "breaks": "buffer ignored on Lasna",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_buffer_widensTheBand"
+      ]
+    },
+    {
+      "name": "clock-never-stops",
+      "file": "src/RangekeeperReactive.sol",
+      "breaks": "pays for Cron for ever",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_dwell_wickIsIgnoredAndCronStops"
+      ]
+    },
+    {
+      "name": "clock-while-pending",
+      "file": "src/RangekeeperReactive.sol",
+      "breaks": "pays for Cron while a request is in flight",
+      "verdict": "EQUIVALENT",
+      "killedBy": [
+        "pending is only set once the dwell has elapsed, and outSince cannot change while pending, so the condition's last clause (elapsed < minDwell) is already false: the !pending test is redundant."
+      ]
+    },
+    {
+      "name": "pool-never-released",
+      "file": "src/RangekeeperReactive.sol",
+      "breaks": "pays for swaps nobody needs",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_disarmed_removesWatchAndPoolSubscription",
+        "test_skippedInactive_removesWatch"
+      ]
+    },
+    {
+      "name": "parked-stays-pending",
+      "file": "src/RangekeeperReactive.sol",
+      "breaks": "a parked position is not retried",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_parked_clearsPendingSoNextSwapRetries"
+      ]
+    },
+    {
+      "name": "range-not-mirrored",
+      "file": "src/RangekeeperReactive.sol",
+      "breaks": "keeps watching the old range",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_rebalanced_updatesRangeAndClearsPending"
+      ]
+    },
+    {
+      "name": "setvault-anyone",
+      "file": "src/RangekeeperReactive.sol",
+      "breaks": "anyone can point it at their own vault",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_setVault_onlyOwnerAndOnce"
+      ]
+    },
+    {
+      "name": "setvault-twice",
+      "file": "src/RangekeeperReactive.sol",
+      "breaks": "vault can be swapped later",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_setVault_onlyOwnerAndOnce"
+      ]
+    },
+    {
+      "name": "withdraw-anyone",
+      "file": "src/RangekeeperReactive.sol",
+      "breaks": "anyone can take the lREACT",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_withdraw_onlyOwner"
+      ]
+    },
+    {
+      "name": "callback-cap",
+      "file": "src/RangekeeperReactive.sol",
+      "breaks": "unbounded callbacks in one reaction",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_maxCallbacksPerReaction",
+        "test_worstCaseSwapReaction_under900k"
+      ]
+    },
+    {
+      "name": "any-caller",
+      "file": "src/RangekeeperVault.sol",
+      "breaks": "anyone can trigger a re-range",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_refuse_notProxy"
+      ]
+    },
+    {
+      "name": "any-reactive",
+      "file": "src/RangekeeperVault.sol",
+      "breaks": "any reactive contract can trigger a re-range",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_refuse_wrongReactiveSender"
+      ]
+    },
+    {
+      "name": "stale-request",
+      "file": "src/RangekeeperVault.sol",
+      "breaks": "acts on an out-of-date request",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_refuse_inRange"
+      ]
+    },
+    {
+      "name": "vault-budget",
+      "file": "src/RangekeeperVault.sol",
+      "breaks": "vault's own budget off by one",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_refuse_overBudget"
+      ]
+    },
+    {
+      "name": "vault-budget-never-resets",
+      "file": "src/RangekeeperVault.sol",
+      "breaks": "vault's budget never comes back",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_refuse_overBudget"
+      ]
+    },
+    {
+      "name": "closed-position",
+      "file": "src/RangekeeperVault.sol",
+      "breaks": "acts on a closed position",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_refuse_afterDisarm_doesNothingElse"
+      ]
+    },
+    {
+      "name": "disarm-anyone",
+      "file": "src/RangekeeperVault.sol",
+      "breaks": "anyone can close anyone's position",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_disarm_onlyOwner",
+        "test_expiry_anyoneCanDisarmAfterLifetime",
+        "test_noLifetime_neverExpires"
+      ]
+    },
+    {
+      "name": "disarm-twice",
+      "file": "src/RangekeeperVault.sol",
+      "breaks": "a closed position can be closed again",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_disarm_onlyOnce"
+      ]
+    },
+    {
+      "name": "disarm-to-caller",
+      "file": "src/RangekeeperVault.sol",
+      "breaks": "the sweeper gets the NFT",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_expiry_anyoneCanDisarmAfterLifetime"
+      ]
+    },
+    {
+      "name": "expiry-never",
+      "file": "src/RangekeeperVault.sol",
+      "breaks": "expired demos cannot be swept",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_expiry_anyoneCanDisarmAfterLifetime",
+        "test_sweep_freesSlotsForNewVisitors",
+        "test_sweep_stopsAtFirstUnexpired"
+      ]
+    },
+    {
+      "name": "expiry-always",
+      "file": "src/RangekeeperVault.sol",
+      "breaks": "positions without a lifetime count as expired",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_noLifetime_neverExpires"
+      ]
+    },
+    {
+      "name": "idle-kept",
+      "file": "src/RangekeeperVault.sol",
+      "breaks": "idle tokens stay in the vault",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_disarm_returnsNftAndIdle",
+        "test_parked_everythingIsAccountedForAndReturned",
+        "test_parked_oneOwnersFundsNeverPayAnother"
+      ]
+    },
+    {
+      "name": "swap-callback-open",
+      "file": "src/RangekeeperVault.sol",
+      "breaks": "swap callback unguarded",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_swapCallback_onlyDuringOwnSwap"
+      ]
+    },
+    {
+      "name": "no-position-cap",
+      "file": "src/RangekeeperVault.sol",
+      "breaks": "more positions than one reaction can handle",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_maxActivePositions"
+      ]
+    },
+    {
+      "name": "bad-config",
+      "file": "src/RangekeeperVault.sol",
+      "breaks": "nonsense settings accepted",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_arm_rejectsBadConfig"
+      ]
+    },
+    {
+      "name": "fees-not-separated",
+      "file": "src/RangekeeperVault.sol",
+      "breaks": "fees never reach the payout address",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_parked_everythingIsAccountedForAndReturned",
+        "test_parked_oneOwnersFundsNeverPayAnother",
+        "test_rebalance_upMove_recentersAndHarvests"
+      ]
+    },
+    {
+      "name": "principal-paid-out",
+      "file": "src/RangekeeperVault.sol",
+      "breaks": "principal paid out as if it were fees",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_disarm_returnsNftAndIdle",
+        "test_parked_everythingIsAccountedForAndReturned",
+        "test_parked_nextCallbackPutsItBackToWork",
+        "test_rebalance_downMove_recenters",
+        "test_rebalance_emitsRebalanced",
+        "test_rebalance_repeatedMoves_keepWorking",
+        "test_rebalance_upMove_recentersAndHarvests",
+        "test_refuse_overBudget"
+      ]
+    },
+    {
+      "name": "one-swap-pass",
+      "file": "src/RangekeeperVault.sol",
+      "breaks": "capital left idle",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_parked_nextCallbackPutsItBackToWork",
+        "test_rebalance_idleStaysSmallOverManyMoves",
+        "test_rebalance_upMove_recentersAndHarvests"
+      ]
+    },
+    {
+      "name": "swap-uncapped",
+      "file": "src/RangekeeperVault.sol",
+      "breaks": "own swap may move the price freely",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_ownSwap_isCapped"
+      ]
+    },
+    {
+      "name": "idle-double-counted",
+      "file": "src/RangekeeperVault.sol",
+      "breaks": "parked funds counted twice",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_reenterDisarm_fromParked_cannotBePaidTwice"
+      ]
+    },
+    {
+      "name": "parked-forgotten",
+      "file": "src/RangekeeperVault.sol",
+      "breaks": "funds lost when a mint fails",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_parked_everythingIsAccountedForAndReturned",
+        "test_parked_nextCallbackPutsItBackToWork",
+        "test_parked_oneOwnersFundsNeverPayAnother"
+      ]
+    },
+    {
+      "name": "sweep-unexpired",
+      "file": "src/RangekeeperTryout.sol",
+      "breaks": "sweeper trips on live demos",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_disarm_onlyOnce",
+        "test_maxActivePositions",
+        "test_parked_oneOwnersFundsNeverPayAnother",
+        "test_sweep_freesSlotsForNewVisitors",
+        "test_sweep_stopsAtFirstUnexpired"
+      ]
+    },
+    {
+      "name": "tryout-callback-open",
+      "file": "src/RangekeeperTryout.sol",
+      "breaks": "anyone can mint through the callback",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_tryout_swapCallback_onlyPool"
+      ]
+    },
+    {
+      "name": "no-lifetime",
+      "file": "src/RangekeeperTryout.sol",
+      "breaks": "abandoned demos block the slots",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_expiry_anyoneCanDisarmAfterLifetime",
+        "test_sweep_freesSlotsForNewVisitors",
+        "test_sweep_stopsAtFirstUnexpired"
+      ]
+    },
+    {
+      "name": "nudge-unbounded",
+      "file": "src/RangekeeperTryout.sol",
+      "breaks": "nudge of any size",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_nudge_bounds"
+      ]
+    },
+    {
+      "name": "upper-inclusive",
+      "file": "src/libraries/RangeMath.sol",
+      "breaks": "upper edge off by one",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_isOut_buffer",
+        "test_isOut_upperExclusive"
+      ]
+    },
+    {
+      "name": "lower-inclusive",
+      "file": "src/libraries/RangeMath.sol",
+      "breaks": "lower edge off by one",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_isOut_buffer",
+        "test_isOut_upperExclusive"
+      ]
+    },
+    {
+      "name": "floor-toward-zero",
+      "file": "src/libraries/RangeMath.sol",
+      "breaks": "negative ticks snap the wrong way",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_centeredRange_negativeFloors"
+      ]
+    },
+    {
+      "name": "no-max-clamp",
+      "file": "src/libraries/RangeMath.sol",
+      "breaks": "range above the highest tick",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_centeredRange_staysInsideTheTickRange"
+      ]
+    },
+    {
+      "name": "no-min-clamp",
+      "file": "src/libraries/RangeMath.sol",
+      "breaks": "range below the lowest tick",
+      "verdict": "KILLED",
+      "killedBy": [
+        "test_centeredRange_staysInsideTheTickRange"
+      ]
+    }
+  ]
+}
