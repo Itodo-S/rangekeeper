@@ -1,0 +1,19 @@
+{
+  "name": "rangekeeper-harness",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "status": "node --env-file=.env --import tsx src/status.ts",
+    "smoke": "node --env-file=.env --import tsx src/smoke.ts",
+    "loops": "node --env-file=.env --import tsx src/loops.ts",
+    "events": "node --env-file=.env --import tsx src/events.ts",
+    "proofs": "node --env-file=.env --import tsx src/proofs.ts",
+    "recheck": "node --env-file=.env --import tsx src/recheck.ts"
+  },
+  "dependencies": {
+    "@types/node": "^22.20.5",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "viem": "^2.58.6"
+  }
+}

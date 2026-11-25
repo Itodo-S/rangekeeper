@@ -1,0 +1,89 @@
+{
+  "generatedAt": "2026-11-25T11:17:09.925Z",
+  "addresses": {
+    "vault": "0x7eCCd76D82C4391C71fC4781CE88F670e3F53573",
+    "tryout": "0x1ccc0C372F13f5C64039a2522BEDbaA9E997893B",
+    "pool": "0x7473c0851e92CdCaF9e5A46643c94f28B70DB262",
+    "rkETH": "0x4e346E35BC351262b5742C35c6246531A76a5843",
+    "rkUSD": "0xc66f474410d5200445b852828D581E690789Cd58",
+    "reactive": "0xa0d3ac8E9A8B192f3231980B21dB0E3753584347",
+    "ethIsToken0": true
+  },
+  "wick": {
+    "positionId": "2",
+    "dwellSeconds": 60,
+    "openTx": "0xd39644306f9ba9143310609a5cab680ede99b8c2ad9377dc06536ca9e7c4e292",
+    "outTx": "0xb50f8adcff0ed07ce33441c7b1fb98d662261a2538ea836762bcaf77a4940745",
+    "backTx": "0xab08beec5623ab8a7ccbfd6098dc455b204c8fd37eebb69363432c26419c29c2",
+    "reactiveEvents": [
+      {
+        "name": "OutOfRange",
+        "tx": "0x90b7a7fa7d4250a792247d46d4ce1f145da1484ddee122e0daece05ac5c66163",
+        "block": "9212890"
+      },
+      {
+        "name": "CronStarted",
+        "tx": "0x90b7a7fa7d4250a792247d46d4ce1f145da1484ddee122e0daece05ac5c66163",
+        "block": "9212890"
+      },
+      {
+        "name": "BackInRange",
+        "tx": "0x553bfff9dfc66617e9b9608116df39be9841d4cf3f5640ac670664104d79d58e",
+        "block": "9212901"
+      },
+      {
+        "name": "CronStopped",
+        "tx": "0x553bfff9dfc66617e9b9608116df39be9841d4cf3f5640ac670664104d79d58e",
+        "block": "9212901"
+      }
+    ],
+    "disarmTx": "0x26b33a5c736d2cea2dc719bac6fd2f417536985734e2b8eaeeef70427acc1c78",
+    "passed": true
+  },
+  "dwell": {
+    "positionId": "5",
+    "dwellSeconds": 30,
+    "openTx": "0xd14036173c2996d310f414dae1c45ee36b252aa31f05f9385ba4234a9f219fb1",
+    "outTx": "0xdc226f299cc363e620f8f5b94d14514dc39ee64da3f81a7ee317446364fe6301",
+    "reactiveEvents": [
+      {
+        "name": "OutOfRange",
+        "tx": "0x9598572ac57141dc198c4cacf6a32abb400597c97bbda7a05a3228ceff3a7375",
+        "block": "9213112"
+      },
+      {
+        "name": "CronStarted",
+        "tx": "0x9598572ac57141dc198c4cacf6a32abb400597c97bbda7a05a3228ceff3a7375",
+        "block": "9213112"
+      },
+      {
+        "name": "RebalanceRequested",
+        "tx": "0x8ce1fe8763657000fd44451247536e112db73d3d45e14797a7cba62f012444c5",
+        "block": "9213141"
+      },
+      {
+        "name": "CronStopped",
+        "tx": "0x8ce1fe8763657000fd44451247536e112db73d3d45e14797a7cba62f012444c5",
+        "block": "9213141"
+      },
+      {
+        "name": "RangeUpdated",
+        "tx": "0x6f71468ff84d117f7797437ca31459616dd6277ea220ddaa8ba02264407969ca",
+        "block": "9213142"
+      }
+    ],
+    "rebalancedTx": "0x6ff9fb5a6800d45ce0a4913487998c53936249140d015e1c16785da3ebc34274",
+    "dwellOnLasnaMs": 31000,
+    "requestedAfterBaseSwapMs": 29800,
+    "requestedByCron": true,
+    "disarmTx": "0x46c35ef6d2570d179ff88f58e2d497568462ab7e2b446f0972375323bbf0e399",
+    "passed": true
+  },
+  "notProxy": {
+    "positionId": "4",
+    "tx": "0x354a529e400fb43ccba600b249b5ea283fc40ca45a1e24b432214198688da52a",
+    "status": "reverted",
+    "disarmTx": "0xc506b145745d6c704f26acf27d68ebbf295b9757935fac9208b55e94fba5e30e",
+    "passed": true
+  }
+}

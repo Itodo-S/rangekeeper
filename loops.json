@@ -1,0 +1,653 @@
+{
+  "generatedAt": "2026-11-25T11:23:15.356Z",
+  "note": "loopMs = callback block time - swap block time, both on Base Sepolia (timestampMs, ~200 ms blocks). The Lasna hop is not timed: its stamps are whole seconds and not synchronised with Base.",
+  "addresses": {
+    "vault": "0x7eCCd76D82C4391C71fC4781CE88F670e3F53573",
+    "tryout": "0x1ccc0C372F13f5C64039a2522BEDbaA9E997893B",
+    "pool": "0x7473c0851e92CdCaF9e5A46643c94f28B70DB262",
+    "rkETH": "0x4e346E35BC351262b5742C35c6246531A76a5843",
+    "rkUSD": "0xc66f474410d5200445b852828D581E690789Cd58",
+    "reactive": "0xa0d3ac8E9A8B192f3231980B21dB0E3753584347",
+    "ethIsToken0": true
+  },
+  "summary": {
+    "loops": 20,
+    "rebalanced": 20,
+    "loopMedianMs": 1300,
+    "loopP90Ms": 1600,
+    "loopMinMs": 600,
+    "loopMaxMs": 1800,
+    "callbackGasMedian": 762190,
+    "budgetRefusals": 2,
+    "costs": {
+      "lreactSpentByReactive": "1.6784523",
+      "ethSpentByVaultOnCallbacks": "0.0001226119422",
+      "ethSpentByHarnessOnGas": "0.000030345036312485"
+    }
+  },
+  "positions": [
+    {
+      "positionId": "6",
+      "openTx": "0xe45528ca00c509103822dedcff7638a4d72ab3515696b43c25c790562c80c39d",
+      "watchTx": "0x5d88709f792090d6eb4490bdaf6dce05512089e1880cd2966d3f9a11cc4e9ef1",
+      "disarmTx": "0x1dae6c51075e088dd237f380c41231ced2a4e1fc390924edb13c13b608594e9b"
+    },
+    {
+      "positionId": "7",
+      "openTx": "0xc4257e1bffecdcf7446545d13b556c77acc63b5b6776a543c3e5f066d6c5d995",
+      "watchTx": "0xefdbb0d53a7b002df875695cfbaccb18b8b00de10de28ad0b181b27d1fc72bd8",
+      "disarmTx": "0xe8bb1e8f6747138fe8593dfbdcf541cab8e41c204b37d52e18fb32b47993794c"
+    }
+  ],
+  "budgetRefusals": [
+    {
+      "positionId": "6",
+      "nudgeTx": "0x1cccbc0b8c63b6f12124c66e265b5200251dd9a4305e6e596c320817561c89a1",
+      "budgetExhaustedTx": "0xe3a342287e3b5ebe628421176751d5cfe3107ced7e9eef68c14a6b20b0214006",
+      "requested": false,
+      "requestsThatDay": 10
+    },
+    {
+      "positionId": "7",
+      "nudgeTx": "0x8178770a286a6a0bb3dc5196bd0d112d081bc0cf78d64b244a656708cf0e9ebe",
+      "budgetExhaustedTx": "0x2f577f6af6405db4cf23ee49d9af718a0d0583d91fb80ca29a90c2b0e0aeea4a",
+      "requested": false,
+      "requestsThatDay": 10
+    }
+  ],
+  "loops": [
+    {
+      "positionId": "6",
+      "direction": "up",
+      "outcome": "rebalanced",
+      "swap": {
+        "tx": "0x5e2c285bcd9627ca6764a9a856a6f2b126f3a1ee0ec6df35b9ce032fa2dc288a",
+        "block": "63418522",
+        "timeMs": 1795605573200,
+        "fromTick": 81008,
+        "toTick": 81308
+      },
+      "reaction": {
+        "tx": "0x39d669fb6a601a7aa3ecb644b86933a513ee3b2ef35388ad083bd622d3cc75f8",
+        "block": "9213238",
+        "timeMs": 1795605573000,
+        "tick": 81308
+      },
+      "callback": {
+        "tx": "0x3e8d477338ab4346a6b83509c282ff205f8f7a324b75f4770e9314513c1b7546",
+        "block": "63418530",
+        "timeMs": 1795605574800,
+        "gasUsed": "851279",
+        "newLower": 81180,
+        "newUpper": 81420,
+        "fees0": "0",
+        "fees1": "8725041560224849169"
+      },
+      "loopMs": 1600
+    },
+    {
+      "positionId": "6",
+      "direction": "down",
+      "outcome": "rebalanced",
+      "swap": {
+        "tx": "0x052922546a55babc02847821ff4907c6d0cb8a63cccf2fd4170d765f0c1c22e0",
+        "block": "63418581",
+        "timeMs": 1795605585000,
+        "fromTick": 81323,
+        "toTick": 81023
+      },
+      "reaction": {
+        "tx": "0x1b174a080a554ca456e6329eb6a93aafb7225ba6e541746211a43b156b555db9",
+        "block": "9213248",
+        "timeMs": 1795605583000,
+        "tick": 81023
+      },
+      "callback": {
+        "tx": "0x95dae4b49b97ff652dd88250a2f2c7f222521ad945ee5a1b6d4032fd4a7c500e",
+        "block": "63418584",
+        "timeMs": 1795605585600,
+        "gasUsed": "774460",
+        "newLower": 80880,
+        "newUpper": 81120,
+        "fees0": "3294778561954670",
+        "fees1": "0"
+      },
+      "loopMs": 600
+    },
+    {
+      "positionId": "6",
+      "direction": "up",
+      "outcome": "rebalanced",
+      "swap": {
+        "tx": "0x91275c1fd75b909277a6c5cb9038a06b78753af9571074946ab012425cd13c25",
+        "block": "63418625",
+        "timeMs": 1795605593800,
+        "fromTick": 81005,
+        "toTick": 81305
+      },
+      "reaction": {
+        "tx": "0x9a104996b2ecdb31a4db9e70450d28c8d297a227df89b7fc0520396f293de48e",
+        "block": "9213257",
+        "timeMs": 1795605593000,
+        "tick": 81305
+      },
+      "callback": {
+        "tx": "0x70288746b2180144dc2d63475398ac73fe4c576b4f7ba49cd6dbeb01ab5d90d3",
+        "block": "63418633",
+        "timeMs": 1795605595400,
+        "gasUsed": "792717",
+        "newLower": 81180,
+        "newUpper": 81420,
+        "fees0": "0",
+        "fees1": "8656546956804405483"
+      },
+      "loopMs": 1600
+    },
+    {
+      "positionId": "6",
+      "direction": "down",
+      "outcome": "rebalanced",
+      "swap": {
+        "tx": "0x221334374e3e44c96cd28e7ca0c3a4f9997e13f5aed1d446bac0a12cc8cd027c",
+        "block": "63418668",
+        "timeMs": 1795605602400,
+        "fromTick": 81320,
+        "toTick": 81020
+      },
+      "reaction": {
+        "tx": "0x7bf4cfb4d4d812ab6b08482e10024d2409f8c9ae0850b669c8f034d949ade027",
+        "block": "9213265",
+        "timeMs": 1795605602000,
+        "tick": 81020
+      },
+      "callback": {
+        "tx": "0xe1d9a02035b8a85863f838b95a2f92d0ff7f7a520d6701d255c6d44856982e04",
+        "block": "63418676",
+        "timeMs": 1795605604000,
+        "gasUsed": "749920",
+        "newLower": 80880,
+        "newUpper": 81120,
+        "fees0": "3139242108405333",
+        "fees1": "0"
+      },
+      "loopMs": 1600
+    },
+    {
+      "positionId": "6",
+      "direction": "up",
+      "outcome": "rebalanced",
+      "swap": {
+        "tx": "0xcbc15d6a6e404e1ca6eeec6d2737f163719365f067e80d9cd904dc18cbabd819",
+        "block": "63418709",
+        "timeMs": 1795605610600,
+        "fromTick": 81003,
+        "toTick": 81303
+      },
+      "reaction": {
+        "tx": "0x330763453d78ba877acdeecee923b98b715a70d1d0eb79e9cd94af3c6b866a08",
+        "block": "9213272",
+        "timeMs": 1795605609000,
+        "tick": 81303
+      },
+      "callback": {
+        "tx": "0x1e6036b484b2ec43738398e24b5feaca77474321d373e839ead7f8b32d6e8741",
+        "block": "63418713",
+        "timeMs": 1795605611400,
+        "gasUsed": "792761",
+        "newLower": 81180,
+        "newUpper": 81420,
+        "fees0": "0",
+        "fees1": "8584820166297802361"
+      },
+      "loopMs": 800
+    },
+    {
+      "positionId": "6",
+      "direction": "down",
+      "outcome": "rebalanced",
+      "swap": {
+        "tx": "0xa048953f9526919d22a9a031d20512ac75f738a99888d90c5f5d7d0307f46f16",
+        "block": "63418752",
+        "timeMs": 1795605619200,
+        "fromTick": 81318,
+        "toTick": 81018
+      },
+      "reaction": {
+        "tx": "0xfb8eae7bceef98617790a0a11325537898770e74db19817716eaa7eff48863b8",
+        "block": "9213280",
+        "timeMs": 1795605618000,
+        "tick": 81018
+      },
+      "callback": {
+        "tx": "0x280a7b3ad378db460d770e9d75cb6ed7bdd8f888b17be46569b96e563979763e",
+        "block": "63418757",
+        "timeMs": 1795605620200,
+        "gasUsed": "747485",
+        "newLower": 80880,
+        "newUpper": 81120,
+        "fees0": "3008444606672668",
+        "fees1": "0"
+      },
+      "loopMs": 1000
+    },
+    {
+      "positionId": "6",
+      "direction": "up",
+      "outcome": "rebalanced",
+      "swap": {
+        "tx": "0xbc2a07c2bdc1e8c8260db84fc693517b8c0d470dc4c78ce1a5c361a564fe63ed",
+        "block": "63418784",
+        "timeMs": 1795605625600,
+        "fromTick": 81002,
+        "toTick": 81302
+      },
+      "reaction": {
+        "tx": "0xda14783b14f7e939576d2227b547a6b8e3036e0d5706f6776396533b53b27a41",
+        "block": "9213286",
+        "timeMs": 1795605624000,
+        "tick": 81302
+      },
+      "callback": {
+        "tx": "0xc142f7f5cd2a7a94e9619f8e7af86d36cf9101ded1be47f4b649cd7153e272ee",
+        "block": "63418787",
+        "timeMs": 1795605626200,
+        "gasUsed": "793499",
+        "newLower": 81180,
+        "newUpper": 81420,
+        "fees0": "0",
+        "fees1": "8449143754962601634"
+      },
+      "loopMs": 600
+    },
+    {
+      "positionId": "6",
+      "direction": "down",
+      "outcome": "rebalanced",
+      "swap": {
+        "tx": "0x669ac1153057abd68c7b4c6aa314596de67021e404e42eab1f177dcd08aef2a6",
+        "block": "63418823",
+        "timeMs": 1795605633400,
+        "fromTick": 81317,
+        "toTick": 81017
+      },
+      "reaction": {
+        "tx": "0x60fe685878a76efa71b28aeba382259d5d09ab29d5c6adf852ee718d1e39582e",
+        "block": "9213294",
+        "timeMs": 1795605633000,
+        "tick": 81017
+      },
+      "callback": {
+        "tx": "0x6cc6902bb8fe62e9e993ea3fee11fb16b4ef3f4a94ec2d3cfe7e92e47ecb9f2e",
+        "block": "63418831",
+        "timeMs": 1795605635000,
+        "gasUsed": "807154",
+        "newLower": 80820,
+        "newUpper": 81060,
+        "fees0": "2900597480820807",
+        "fees1": "0"
+      },
+      "loopMs": 1600
+    },
+    {
+      "positionId": "6",
+      "direction": "up",
+      "outcome": "rebalanced",
+      "swap": {
+        "tx": "0x73909f42f620d6f69399d925e4190144e55f2bb331a1b81e6e832e6c5b1bdea5",
+        "block": "63418869",
+        "timeMs": 1795605642600,
+        "fromTick": 80994,
+        "toTick": 81294
+      },
+      "reaction": {
+        "tx": "0x955fba8d17cca02f3eb60a508c3047f5dd5f92c48b3db60bd7e3139dbb83cad1",
+        "block": "9213302",
+        "timeMs": 1795605642000,
+        "tick": 81294
+      },
+      "callback": {
+        "tx": "0xf77c6b20294b55cf9ecbaeca60211034de57f493abb2e6c68374a4391f3afe6e",
+        "block": "63418876",
+        "timeMs": 1795605644000,
+        "gasUsed": "828005",
+        "newLower": 81180,
+        "newUpper": 81420,
+        "fees0": "0",
+        "fees1": "4526773009123349303"
+      },
+      "loopMs": 1400
+    },
+    {
+      "positionId": "6",
+      "direction": "down",
+      "outcome": "rebalanced",
+      "swap": {
+        "tx": "0xda01e4b3cae5d8620619c1c94e8d9039966b11fd27ae2943936cfc62bf094311",
+        "block": "63418911",
+        "timeMs": 1795605651000,
+        "fromTick": 81309,
+        "toTick": 81009
+      },
+      "reaction": {
+        "tx": "0x23253836b142c0c60117f8ca48ed588f8e45d3bbf90d254157f02b5aabe16ad2",
+        "block": "9213309",
+        "timeMs": 1795605650000,
+        "tick": 81009
+      },
+      "callback": {
+        "tx": "0x9af18743fdc3353afebe5cf37be6f1c65f1887b8a4ce7b0738880f282367e25d",
+        "block": "63418915",
+        "timeMs": 1795605651800,
+        "gasUsed": "821201",
+        "newLower": 80820,
+        "newUpper": 81060,
+        "fees0": "2663518829932013",
+        "fees1": "0"
+      },
+      "loopMs": 800
+    },
+    {
+      "positionId": "7",
+      "direction": "down",
+      "outcome": "rebalanced",
+      "swap": {
+        "tx": "0x52d24441a16d537bae49e3fa1443bca87f9ad45ca726ea3ba5814386dd241bcf",
+        "block": "63419100",
+        "timeMs": 1795605688800,
+        "fromTick": 81288,
+        "toTick": 80988
+      },
+      "reaction": {
+        "tx": "0x5414242499f2ddd07b2868c02bd07313cfdf13b894bd9a3909e153bcdcb578b3",
+        "block": "9213344",
+        "timeMs": 1795605688000,
+        "tick": 80988
+      },
+      "callback": {
+        "tx": "0x4ace729bcfce385164e26f71a58d2de3b2e27e3442d204877d8d0c1e34e583a9",
+        "block": "63419105",
+        "timeMs": 1795605689800,
+        "gasUsed": "781476",
+        "newLower": 80820,
+        "newUpper": 81060,
+        "fees0": "3923676194778580",
+        "fees1": "0"
+      },
+      "loopMs": 1000
+    },
+    {
+      "positionId": "7",
+      "direction": "up",
+      "outcome": "rebalanced",
+      "swap": {
+        "tx": "0x19ec9531d95d60872b5c6a02bbb40aa7cc376bff39e918f9d58e214d7250bea8",
+        "block": "63419140",
+        "timeMs": 1795605696800,
+        "fromTick": 80969,
+        "toTick": 81269
+      },
+      "reaction": {
+        "tx": "0xeccde02a4a0e1f8759b10d45086c5043a20c500054656bb5f0e43e690fbf0f70",
+        "block": "9213351",
+        "timeMs": 1795605695000,
+        "tick": 81269
+      },
+      "callback": {
+        "tx": "0x0fd39e07ec809cedda3389fed62299601eef86a637329b2b6363a68ec5146d80",
+        "block": "63419143",
+        "timeMs": 1795605697400,
+        "gasUsed": "775772",
+        "newLower": 81120,
+        "newUpper": 81360,
+        "fees0": "0",
+        "fees1": "6952752688416490571"
+      },
+      "loopMs": 600
+    },
+    {
+      "positionId": "7",
+      "direction": "down",
+      "outcome": "rebalanced",
+      "swap": {
+        "tx": "0x6b5f84a98d66a2cd105fada4188b28e1cbd8ee9c10295eded1d9bbfeed62032f",
+        "block": "63419170",
+        "timeMs": 1795605702800,
+        "fromTick": 81281,
+        "toTick": 80981
+      },
+      "reaction": {
+        "tx": "0xd5c0241eb43b0c6f535a1856a7dcb16f9d1a65bb36302c7159b629cd9981f422",
+        "block": "9213357",
+        "timeMs": 1795605702000,
+        "tick": 80981
+      },
+      "callback": {
+        "tx": "0xf7f08a4b9700522b174b092c3a7924444880a6a93308a5ef134926a0afff3cdc",
+        "block": "63419176",
+        "timeMs": 1795605704000,
+        "gasUsed": "661440",
+        "newLower": 80820,
+        "newUpper": 81060,
+        "fees0": "3669595107752221",
+        "fees1": "0"
+      },
+      "loopMs": 1200
+    },
+    {
+      "positionId": "7",
+      "direction": "up",
+      "outcome": "rebalanced",
+      "swap": {
+        "tx": "0xf87c4ee7a3e9289fb61ea06544deba9e31af5b6ef3c59bac296312a6ea58ff82",
+        "block": "63419202",
+        "timeMs": 1795605709200,
+        "fromTick": 80963,
+        "toTick": 81263
+      },
+      "reaction": {
+        "tx": "0x74433f2b478e93a17a263e65bc4466572d8ee53da169b5657022e33913b0c9c3",
+        "block": "9213363",
+        "timeMs": 1795605708000,
+        "tick": 81263
+      },
+      "callback": {
+        "tx": "0xca036c81b4ee92fa62c8dbf6582f98de2aad95a43520e4a8bddbb9ce1bc35fdf",
+        "block": "63419209",
+        "timeMs": 1795605710600,
+        "gasUsed": "727670",
+        "newLower": 81120,
+        "newUpper": 81360,
+        "fees0": "0",
+        "fees1": "7180704320574177598"
+      },
+      "loopMs": 1400
+    },
+    {
+      "positionId": "7",
+      "direction": "down",
+      "outcome": "rebalanced",
+      "swap": {
+        "tx": "0xd7d2217af7bc877be5c50ff9677e8eaf5a90081925d654df73dc00a65a609cbc",
+        "block": "63419235",
+        "timeMs": 1795605715800,
+        "fromTick": 81276,
+        "toTick": 80976
+      },
+      "reaction": {
+        "tx": "0x9515a2ed9560e3ff801cc3bcd53ce7a70d1d4bce0019b1f471ef26a5cc0029b3",
+        "block": "9213369",
+        "timeMs": 1795605715000,
+        "tick": 80976
+      },
+      "callback": {
+        "tx": "0x7200122061e9c3fae20ec4602d19f52c069115de2ccd5f166876f36bd697dac8",
+        "block": "63419243",
+        "timeMs": 1795605717400,
+        "gasUsed": "661476",
+        "newLower": 80820,
+        "newUpper": 81060,
+        "fees0": "3450862351070072",
+        "fees1": "0"
+      },
+      "loopMs": 1600
+    },
+    {
+      "positionId": "7",
+      "direction": "up",
+      "outcome": "rebalanced",
+      "swap": {
+        "tx": "0x979f20fc5c633ab89fb524006f88dab05a47a07fab376dfa6b168aae1e7a20be",
+        "block": "63419265",
+        "timeMs": 1795605721800,
+        "fromTick": 80959,
+        "toTick": 81259
+      },
+      "reaction": {
+        "tx": "0xd2e476202e36c52e470fb453a891400de215d15c472be14f4a3f8c3430a32ee6",
+        "block": "9213374",
+        "timeMs": 1795605721000,
+        "tick": 81259
+      },
+      "callback": {
+        "tx": "0x0d8449294491f9924683786daffaeb3587b51d12ebb7c92058294a19dceecb8c",
+        "block": "63419271",
+        "timeMs": 1795605723000,
+        "gasUsed": "725558",
+        "newLower": 81120,
+        "newUpper": 81360,
+        "fees0": "0",
+        "fees1": "7283116739980071652"
+      },
+      "loopMs": 1200
+    },
+    {
+      "positionId": "7",
+      "direction": "down",
+      "outcome": "rebalanced",
+      "swap": {
+        "tx": "0x95cfdf1cbcf0fde9d655e91a0852f9a22445134cd6709c97e0291caca36ed645",
+        "block": "63419297",
+        "timeMs": 1795605728200,
+        "fromTick": 81272,
+        "toTick": 80972
+      },
+      "reaction": {
+        "tx": "0xb54c97e9abdea131318cca942e4e8ab2b31919dcf7c6370c25db62cfea08a9f7",
+        "block": "9213379",
+        "timeMs": 1795605727000,
+        "tick": 80972
+      },
+      "callback": {
+        "tx": "0x703f9a0a4392cb281e904cea1fa98e011e2525eaaf1a78172b602a99b4e4cab6",
+        "block": "63419300",
+        "timeMs": 1795605728800,
+        "gasUsed": "657971",
+        "newLower": 80820,
+        "newUpper": 81060,
+        "fees0": "3277172273019958",
+        "fees1": "0"
+      },
+      "loopMs": 600
+    },
+    {
+      "positionId": "7",
+      "direction": "up",
+      "outcome": "rebalanced",
+      "swap": {
+        "tx": "0x5c2ff79c99812187d9a3b16249fe71aa6f9e8c2663e72bab06b0586d9bc1f27a",
+        "block": "63419395",
+        "timeMs": 1795605747800,
+        "fromTick": 80956,
+        "toTick": 81256
+      },
+      "reaction": {
+        "tx": "0xd23f96befd50fc9d5f865f6d34aabf8632e04fad55b2481a6eb12e5f11a70838",
+        "block": "9213397",
+        "timeMs": 1795605747000,
+        "tick": 81256
+      },
+      "callback": {
+        "tx": "0x44cdac0d9d8c5bade8ab87d62981f6c99727eb5998d3dd64ddf534b597b22038",
+        "block": "63419404",
+        "timeMs": 1795605749600,
+        "gasUsed": "726756",
+        "newLower": 81120,
+        "newUpper": 81360,
+        "fees0": "0",
+        "fees1": "7313009973235028283"
+      },
+      "loopMs": 1800
+    },
+    {
+      "positionId": "7",
+      "direction": "down",
+      "outcome": "rebalanced",
+      "swap": {
+        "tx": "0x4f432fd0fc924bbd9cd8cc402403042060e94aaf1d6470e630eac9ca132db397",
+        "block": "63419431",
+        "timeMs": 1795605755000,
+        "fromTick": 81269,
+        "toTick": 80969
+      },
+      "reaction": {
+        "tx": "0x8974fb21b2789dce09250121824e8c551a8a063e6394744bc32959836267e56a",
+        "block": "9213403",
+        "timeMs": 1795605754000,
+        "tick": 80969
+      },
+      "callback": {
+        "tx": "0xa0a0c22f2c26fe4a76ebf48d47fc89f51800b5c565ed2f7de616f60d4b85826c",
+        "block": "63419439",
+        "timeMs": 1795605756600,
+        "gasUsed": "661468",
+        "newLower": 80820,
+        "newUpper": 81060,
+        "fees0": "3127847367376628",
+        "fees1": "0"
+      },
+      "loopMs": 1600
+    },
+    {
+      "positionId": "7",
+      "direction": "up",
+      "outcome": "rebalanced",
+      "swap": {
+        "tx": "0xb1632788012ad671af50f9aad901c577b259984081ddde3f84ebcb6b75113c00",
+        "block": "63419460",
+        "timeMs": 1795605760800,
+        "fromTick": 80954,
+        "toTick": 81254
+      },
+      "reaction": {
+        "tx": "0x52f356bfea7763ce67aa44d2893f46572a561c243e84a529f064c4df61f16a71",
+        "block": "9213408",
+        "timeMs": 1795605760000,
+        "tick": 81254
+      },
+      "callback": {
+        "tx": "0x2456b8ac35628934187270d05f2ccfffc5095385a321c2697e5d0d9882beb9c2",
+        "block": "63419467",
+        "timeMs": 1795605762200,
+        "gasUsed": "726730",
+        "newLower": 81120,
+        "newUpper": 81360,
+        "fees0": "0",
+        "fees1": "7275604759607389351"
+      },
+      "loopMs": 1400
+    }
+  ],
+  "recheck": {
+    "at": "2026-11-25T11:27:08.599Z",
+    "what": "Lasna hops and budget refusals re-derived from chain logs (src/recheck.ts). Loop times, callbacks and gas are as first measured.",
+    "loopsWithCorrectedReactionTx": [
+      7,
+      13,
+      14,
+      15,
+      16,
+      19,
+      20
+    ]
+  }
+}
