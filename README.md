@@ -102,13 +102,14 @@ On 25 November its balance did not move by a single wei over the two hours betwe
 ## Tests
 
 ```bash
-cd contracts && forge test    # 62 tests; the vault runs against a fork of the real Uniswap v3 on Base Sepolia
+cd contracts && forge test    # 77 tests; the vault runs against a fork of the real Uniswap v3 on Base Sepolia
 ```
 
-- **Reactive** (25): the state machine, with hand-made log records, plus a worst-case reaction under Lasna's 900k gas cap.
-- **Vault and demo** (23, forked): guards, fees against principal, budgets, parking, expiry and sweeping.
+- **Reactive** (29): the state machine, with hand-made log records, plus a worst-case reaction under Lasna's 900k gas cap.
+- **Vault and demo** (31, forked): guards, fees against principal, budgets, the swap cap, expiry and sweeping, and parking: if a re-mint fails, the funds are accounted for to the wei, can be withdrawn, and go back to work on the next callback.
+- **Re-entrancy** (2, forked): a hostile token calls back into the vault mid-re-range and tries to draw on another owner's funds.
 - **Full loop** (4, forked): the vault's real logs fed to the reactive contract, and its real callback payload fed back.
-- **Range maths** (10, with fuzzing).
+- **Range maths** (11, with fuzzing).
 
 <!-- MUTATION -->
 

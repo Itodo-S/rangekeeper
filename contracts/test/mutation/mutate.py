@@ -79,7 +79,7 @@ EQUIVALENT = {
     "clock-while-pending": "pending is only set once the dwell has elapsed, and outSince cannot change while pending, "
     "so the condition's last clause (elapsed < minDwell) is already false: the !pending test is redundant.",
 }
-RPC_NOISE = re.compile(r"HTTP error|error sending request|429|operation timed out|could not instantiate forked|backend: failed|connection|database error", re.I)
+RPC_NOISE = re.compile(r"HTTP error|error sending request|\b429\b|operation timed out|could not instantiate forked|backend: failed|connection|database error", re.I)
 
 
 def forge(cwd, path):
@@ -96,8 +96,9 @@ def verdict(cwd, path):
             return "SURVIVED", []
         if "Compiler run failed" in out or "Compilation failed" in out:
             return "INVALID", [out[-600:]]
-        fails = sorted(set(re.findall(r"\[FAIL[^\]]*\] (\w+)\(", out)))
-        reasons = " ".join(re.findall(r"\[FAIL[^\]]*\]", out))
+        lines = re.findall(r"^\[FAIL.*$", out, re.M)  # reasons may contain brackets of their own
+        fails = sorted({m.group(1) for l in lines if (m := re.search(r"\] (\w+)\(", l))})
+        reasons = " ".join(lines)
         real = [f for f in fails if f != "setUp"]
         if real and not RPC_NOISE.search(reasons):
             return "KILLED", real

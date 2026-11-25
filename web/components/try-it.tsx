@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Hash } from "viem";
 import { useAccount, useBalance, useConnect, useDisconnect, useSwitchChain, useWriteContract } from "wagmi";
 
@@ -39,8 +39,11 @@ interface Mine {
 
 const errText = (e: unknown) => {
   const m = (e as { shortMessage?: string; message?: string })?.shortMessage ?? (e as Error)?.message ?? String(e);
+  if (/provider not found/i.test(m)) return "No browser wallet found. Install one such as MetaMask or Rabby, then reload.";
   return /reject|denied|cancel/i.test(m) ? "Cancelled in the wallet." : m.split("\n")[0];
 };
+
+const noSubscription = () => () => {};
 
 export function TryIt() {
   const { address, chainId, isConnected } = useAccount();
@@ -75,7 +78,12 @@ export function TryIt() {
       ? { owner: me, positionId: livePosition.id, lower: livePosition.tickLower, upper: livePosition.tickUpper, dwell: livePosition.minDwell }
       : null;
 
-  const injected = connectors.find((c) => c.type === "injected") ?? connectors[0];
+  // Wallets that announce themselves (EIP-6963) are listed by name, so someone with several installed
+  // can choose. Otherwise fall back to whichever wallet owns window.ethereum.
+  // Only after hydration: the server cannot know which wallets are installed.
+  const hydrated = useSyncExternalStore(noSubscription, () => true, () => false);
+  const announced = hydrated ? connectors.filter((c) => c.id !== "injected") : [];
+  const wallets = announced.length ? announced : connectors.filter((c) => c.id === "injected");
   const wrongChain = isConnected && chainId !== baseSepolia.id;
   const noGas = bal !== undefined && bal.value === 0n;
 
@@ -195,11 +203,18 @@ export function TryIt() {
       <Step n={1} title="Connect a wallet on Base Sepolia" done={isConnected && !wrongChain}>
         {!isConnected ? (
           <div className="flex flex-wrap items-center gap-3">
-            <Button onClick={() => injected && connect({ connector: injected, chainId: baseSepolia.id })} disabled={!injected || connecting}>
-              {connecting ? "Connecting…" : "Connect wallet"}
-            </Button>
+            {wallets.map((c, i) => (
+              <Button
+                key={c.uid}
+                variant={i === 0 ? "primary" : "secondary"}
+                onClick={() => connect({ connector: c, chainId: baseSepolia.id })}
+                disabled={connecting}
+              >
+                {connecting ? "Connecting…" : announced.length ? c.name : "Connect wallet"}
+              </Button>
+            ))}
             <span className="text-xs text-muted">
-              Any browser wallet (MetaMask, Rabby, Coinbase). You only pay testnet gas: about 0.000001 Base Sepolia ETH per transaction in our runs.
+              Any browser wallet works. You only pay testnet gas: about 0.000001 Base Sepolia ETH per transaction in our runs.
             </span>
             {connectError && <p className="w-full text-xs text-critical">{errText(connectError)}</p>}
           </div>
