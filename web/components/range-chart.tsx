@@ -4,9 +4,10 @@ import { useEffect, useRef, useState } from "react";
 
 import { fmtPrice, priceAt } from "@/lib/chain";
 import { inRange, type Position } from "@/lib/live";
+import { IconAlert, IconCheck } from "./icons";
 
-const ROW = 26;
-const BAND = 10;
+const ROW = 30;
+const BAND = 12;
 const TOP = 34; // room for the current-price label
 const AXIS = 30;
 const LEFT = 44; // room for "#12"
@@ -88,6 +89,28 @@ export function RangeChart({
               </g>
             ))}
 
+            {/* nothing armed: show where a demo position (±120 ticks) would sit */}
+            {rows.length === 0 && (
+              <g>
+                <rect
+                  x={x(priceAt(tick - 120))}
+                  y={TOP + (ROW - BAND) / 2 - 2}
+                  width={Math.max(x(priceAt(tick + 120)) - x(priceAt(tick - 120)), 4)}
+                  height={BAND + 4}
+                  rx={5}
+                  fill="var(--good-wash)"
+                  stroke="var(--good)"
+                  strokeOpacity={0.7}
+                  strokeDasharray="4 4"
+                />
+                {x(priceAt(tick + 120)) + 190 < LEFT + plotW && (
+                  <text x={x(priceAt(tick + 120)) + 8} y={TOP + ROW / 2 + 4} fontSize={11} fill="var(--muted)">
+                    a demo position would sit here
+                  </text>
+                )}
+              </g>
+            )}
+
             {/* ranges */}
             {rows.map((p, i) => {
               const y = TOP + i * ROW + (ROW - BAND) / 2;
@@ -142,11 +165,11 @@ export function RangeChart({
             {focused.minDwell} s before acting
           </span>
         ) : rows.length === 0 ? (
-          <span>No positions armed right now. Open one below and its range appears here.</span>
+          <span>No positions armed right now. Open one in “Try it” below and its range appears here, live.</span>
         ) : (
           <>
-            <Legend swatch={<span className="inline-block h-2.5 w-4 rounded-sm bg-good" />} icon="✓" label="In range, earning fees" />
-            <Legend swatch={<span className="inline-block h-2.5 w-4 rounded-sm bg-warning" />} icon="!" label="Out of range, Rangekeeper is on it" />
+            <Legend swatch={<span className="inline-block h-2.5 w-4 rounded-sm bg-good" />} icon={<IconCheck size={12} strokeWidth={2.5} />} label="In range, earning fees" />
+            <Legend swatch={<span className="inline-block h-2.5 w-4 rounded-sm bg-warning" />} icon={<IconAlert size={12} />} label="Out of range, Rangekeeper is on it" />
             <Legend swatch={<span className="inline-block h-3 w-0.5 rounded bg-accent" />} label="Current price" />
           </>
         )}
@@ -155,11 +178,11 @@ export function RangeChart({
   );
 }
 
-function Legend({ swatch, icon, label }: { swatch: React.ReactNode; icon?: string; label: string }) {
+function Legend({ swatch, icon, label }: { swatch: React.ReactNode; icon?: React.ReactNode; label: string }) {
   return (
     <span className="inline-flex items-center gap-1.5">
       {swatch}
-      {icon && <span aria-hidden className="font-semibold text-ink">{icon}</span>}
+      {icon && <span aria-hidden className="text-ink">{icon}</span>}
       {label}
     </span>
   );

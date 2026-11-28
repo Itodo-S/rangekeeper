@@ -23,7 +23,8 @@ import {
 } from "@/lib/chain";
 import { useLive } from "@/lib/live";
 import { trackLoop, type Loop, type LoopStatus } from "@/lib/track";
-import { Card, Ext, fmtToken } from "./ui";
+import { IconAlert, IconArrowDown, IconArrowUp, IconCheck, IconInfo, IconMinus, IconWallet, Spinner } from "./icons";
+import { Button, Card, Ext, fmtToken, TxChip } from "./ui";
 
 const NUDGE_TICKS = 300; // ~3%: well past a ±120-tick demo range
 
@@ -201,142 +202,206 @@ export function TryIt() {
 
   const tick = live?.tick;
   const mineInRange = mine && tick !== undefined ? tick >= mine.lower && tick < mine.upper : undefined;
+  const walletDone = isConnected && !wrongChain;
+  const looped = loops.some((l) => l.status === "rebalanced");
+  const current = !walletDone ? 1 : !mine ? 2 : 3;
 
   return (
-    <Card className="space-y-6">
-      {/* Step 0: wallet */}
-      <Step n={1} title="Connect a wallet on Base Sepolia" done={isConnected && !wrongChain}>
-        {!isConnected ? (
-          <div className="flex flex-wrap items-center gap-3">
-            {wallets.map((c, i) => (
-              <Button
-                key={c.uid}
-                variant={i === 0 ? "primary" : "secondary"}
-                onClick={() => connect({ connector: c, chainId: baseSepolia.id })}
-                disabled={connecting}
-              >
-                {connectingUid === c.uid
-                  ? `Confirm in ${announced.length ? c.name : "your wallet"}…`
-                  : announced.length
-                    ? c.name
-                    : "Connect wallet"}
+    <Card flush className="overflow-hidden">
+      <div className="grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        {/* the three steps */}
+        <ol className="p-5 sm:p-7">
+          <Step n={1} title="Connect a wallet on Base Sepolia" done={walletDone} current={current === 1}>
+            {!isConnected ? (
+              <div className="space-y-3">
+                <div className="flex flex-wrap gap-2">
+                  {wallets.map((c, i) => (
+                    <Button
+                      key={c.uid}
+                      variant={i === 0 ? "primary" : "secondary"}
+                      onClick={() => connect({ connector: c, chainId: baseSepolia.id })}
+                      disabled={connecting}
+                      loading={connectingUid === c.uid}
+                    >
+                      {connectingUid === c.uid ? (
+                        `Confirm in ${announced.length ? c.name : "your wallet"}…`
+                      ) : (
+                        <>
+                          {i === 0 && <IconWallet size={15} />}
+                          {announced.length ? c.name : "Connect wallet"}
+                        </>
+                      )}
+                    </Button>
+                  ))}
+                </div>
+                <p className="text-xs leading-relaxed text-muted">
+                  Any browser wallet works. You only pay testnet gas: about 0.000001 Base Sepolia ETH per transaction in our runs.
+                </p>
+                {connectError && <p className="text-xs text-critical">{errText(connectError)}</p>}
+              </div>
+            ) : wrongChain ? (
+              <Button onClick={() => switchChain({ chainId: baseSepolia.id })} loading={switching}>
+                {switching ? "Switching…" : "Switch to Base Sepolia"}
               </Button>
-            ))}
-            <span className="text-xs text-muted">
-              Any browser wallet works. You only pay testnet gas: about 0.000001 Base Sepolia ETH per transaction in our runs.
-            </span>
-            {connectError && <p className="w-full text-xs text-critical">{errText(connectError)}</p>}
-          </div>
-        ) : wrongChain ? (
-          <Button onClick={() => switchChain({ chainId: baseSepolia.id })} disabled={switching}>
-            {switching ? "Switching…" : "Switch to Base Sepolia"}
-          </Button>
-        ) : (
-          <p className="text-sm text-ink-2">
-            <span className="tnum">{address && short(address)}</span> · {bal ? `${fmtToken(bal.value, 5)} ETH` : "…"}{" "}
-            <button className="ml-2 cursor-pointer text-xs text-muted underline" onClick={() => disconnect()}>
-              disconnect
-            </button>
-            {noGas && (
-              <span className="mt-1 block text-xs">
-                You need a little Base Sepolia ETH for gas:{" "}
-                <Ext href="https://portal.cdp.coinbase.com/products/faucet">Coinbase faucet</Ext> ·{" "}
-                <Ext href="https://www.alchemy.com/faucets/base-sepolia">Alchemy faucet</Ext>
-              </span>
+            ) : (
+              <div className="text-sm text-ink-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-2 rounded-lg border border-ring bg-surface-2 px-2.5 py-1.5 font-mono text-[13px] text-ink tnum">
+                    <span className="h-1.5 w-1.5 rounded-full bg-good" />
+                    {address && short(address)}
+                  </span>
+                  <span className="tnum text-ink-2">{bal ? `${fmtToken(bal.value, 5)} ETH` : "…"}</span>
+                  <button className="cursor-pointer rounded-md px-1.5 py-1 text-xs text-muted transition-colors hover:bg-surface-2 hover:text-ink" onClick={() => disconnect()}>
+                    Disconnect
+                  </button>
+                </div>
+                {noGas && (
+                  <p className="mt-2 text-xs">
+                    You need a little Base Sepolia ETH for gas:{" "}
+                    <Ext href="https://portal.cdp.coinbase.com/products/faucet">Coinbase faucet</Ext> ·{" "}
+                    <Ext href="https://www.alchemy.com/faucets/base-sepolia">Alchemy faucet</Ext>
+                  </p>
+                )}
+              </div>
             )}
-          </p>
-        )}
-      </Step>
+          </Step>
 
-      {/* Step 1: open */}
-      <Step n={2} title="Open a demo position and hand it to Rangekeeper" done={!!mine}>
-        {mine ? (
-          <div className="space-y-1 text-sm text-ink-2">
-            <p>
-              Position <strong className="text-ink">#{mine.positionId.toString()}</strong> covers{" "}
-              <span className="tnum">
-                {fmtPrice(priceAt(mine.lower))} – {fmtPrice(priceAt(mine.upper))}
-              </span>{" "}
-              rkUSD and is {mineInRange === undefined ? "…" : mineInRange ? "in range, earning fees" : "out of range"}. It waits{" "}
-              {mine.dwell} s before acting. Fees go to your wallet.
+          <Step n={2} title="Open a demo position and hand it to Rangekeeper" done={!!mine} current={current === 2}>
+            {mine ? (
+              <div className="space-y-2 text-sm text-ink-2">
+                <p>
+                  Position <strong className="font-semibold text-ink">#{mine.positionId.toString()}</strong> covers{" "}
+                  <span className="font-medium text-ink tnum">
+                    {fmtPrice(priceAt(mine.lower))} – {fmtPrice(priceAt(mine.upper))}
+                  </span>{" "}
+                  rkUSD and is {mineInRange === undefined ? "…" : mineInRange ? "in range, earning fees" : "out of range"}. It waits {mine.dwell} s
+                  before acting. Fees go to your wallet.
+                </p>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs text-muted">
+                  {mine.openTx && (
+                    <span className="inline-flex items-center gap-1.5">
+                      Opened <TxChip href={explorer.baseTx(mine.openTx)}>{short(mine.openTx)}</TxChip>
+                    </span>
+                  )}
+                  {mine.watchTx ? (
+                    <span className="inline-flex items-center gap-1.5">
+                      Lasna watching <TxChip href={explorer.lasnaTx(mine.watchTx)}>{short(mine.watchTx)}</TxChip>
+                    </span>
+                  ) : mine.openTx ? (
+                    <span className="inline-flex items-center gap-1.5">
+                      <Spinner size={12} /> waiting for Lasna to start watching
+                    </span>
+                  ) : (
+                    <span>already armed from an earlier visit</span>
+                  )}
+                  {livePosition && (
+                    <span>
+                      · re-ranged {livePosition.rebalances}× ({livePosition.countToday}/{livePosition.maxPerDay} today)
+                    </span>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <fieldset className="grid grid-cols-2 gap-2" disabled={!isConnected || wrongChain}>
+                  <legend className="mb-2 text-xs text-muted">How long must the price stay out before Rangekeeper acts?</legend>
+                  {[
+                    { v: 0, label: "Act at once", hint: "fastest loop" },
+                    { v: 30, label: "Wait 30 s", hint: "ignores wicks" },
+                  ].map((o) => (
+                    <label
+                      key={o.v}
+                      className={`relative cursor-pointer rounded-xl border px-3 py-2.5 transition-colors has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${dwell === o.v ? "border-accent bg-accent-wash" : "border-ring hover:border-ring-strong"}`}
+                    >
+                      <input type="radio" name="dwell" className="sr-only" checked={dwell === o.v} onChange={() => setDwell(o.v)} />
+                      <span className="block text-sm font-medium text-ink">{o.label}</span>
+                      <span className="block text-xs text-muted">{o.hint}</span>
+                      {dwell === o.v && (
+                        <span className="absolute right-2.5 top-2.5 flex h-4 w-4 items-center justify-center rounded-full bg-accent text-white">
+                          <IconCheck size={10} strokeWidth={3} />
+                        </span>
+                      )}
+                    </label>
+                  ))}
+                </fieldset>
+                <Button onClick={open} disabled={!isConnected || wrongChain || busy !== null} loading={busy === "open"}>
+                  {busy === "open" ? "Opening… confirm in your wallet" : "Open demo position"}
+                </Button>
+                <p className="text-xs leading-relaxed text-muted">
+                  One transaction mints test tokens, opens a ±1.2% Uniswap v3 position in the demo pool and arms it in the vault, with you as owner.
+                  Demo positions expire after an hour; the next visitor&apos;s transaction then closes yours and returns the NFT to you.
+                </p>
+              </div>
+            )}
+          </Step>
+
+          <Step n={3} title="Push the price out of range, then watch" done={looped} current={current === 3} last>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button onClick={() => nudge(true)} disabled={!mine || busy !== null || wrongChain} loading={busy === "nudge"}>
+                {busy === "nudge" ? "Swapping…" : (
+                  <>
+                    <IconArrowUp size={15} /> Price up 3%
+                  </>
+                )}
+              </Button>
+              <Button variant="secondary" onClick={() => nudge(false)} disabled={!mine || busy !== null || wrongChain}>
+                <IconArrowDown size={15} /> Price down 3%
+              </Button>
+            </div>
+            <p className="mt-3 text-xs leading-relaxed text-muted">
+              A single swap in the demo pool. You sign nothing after this: Lasna sees the swap, decides, and calls the vault back on Base.
+              {mine?.dwell ? " With a 30 s dwell, try a wick: push it out, then straight back, and watch Rangekeeper stand down." : ""}
             </p>
-            <p className="text-xs text-muted">
-              {mine.openTx && (
-                <>
-                  Opened <Ext href={explorer.baseTx(mine.openTx)}>{short(mine.openTx)}</Ext> ·{" "}
-                </>
-              )}
-              {mine.watchTx ? (
-                <>
-                  Lasna started watching <Ext href={explorer.lasnaTx(mine.watchTx)}>{short(mine.watchTx)}</Ext>
-                </>
-              ) : mine.openTx ? (
-                "waiting for Lasna to start watching…"
-              ) : (
-                "already armed from an earlier visit"
-              )}
-              {livePosition && ` · re-ranged ${livePosition.rebalances}× (${livePosition.countToday}/${livePosition.maxPerDay} today)`}
-            </p>
+            {mine && (
+              <Button variant="ghost" onClick={close} disabled={busy !== null} loading={busy === "close"} className="-ml-2 mt-2 h-8 px-2 text-xs">
+                {busy === "close" ? "Closing…" : "Close position and return the NFT"}
+              </Button>
+            )}
+          </Step>
+
+          {msg && (
+            <div role="status" className="mt-2 flex gap-2.5 rounded-xl border border-ring bg-surface-2 px-3 py-2.5 text-sm text-ink-2">
+              <IconInfo size={16} className="mt-0.5 shrink-0 text-muted" />
+              <div className="min-w-0">{msg}</div>
+            </div>
+          )}
+        </ol>
+
+        {/* the loop, hop by hop */}
+        <div className="border-t border-hairline bg-surface-2/40 p-5 sm:p-7 lg:border-l lg:border-t-0">
+          <div className="mb-5 flex items-baseline justify-between gap-3">
+            <h3 className="text-[15px] font-semibold text-ink">The loop, as it happens</h3>
+            <span className="font-mono text-[11px] uppercase tracking-wider text-muted">Base → Lasna → Base</span>
           </div>
-        ) : (
-          <div className="space-y-3">
-            <fieldset className="flex flex-wrap gap-2" disabled={!isConnected || wrongChain}>
-              <legend className="mb-2 text-xs text-muted">How long must the price stay out before Rangekeeper acts?</legend>
-              {[
-                { v: 0, label: "Act at once", hint: "fastest loop" },
-                { v: 30, label: "Wait 30 s", hint: "ignores wicks" },
-              ].map((o) => (
-                <label
-                  key={o.v}
-                  className={`cursor-pointer rounded-xl border px-3 py-2 text-sm ${dwell === o.v ? "border-accent bg-accent-wash text-ink" : "border-ring text-ink-2"}`}
-                >
-                  <input type="radio" name="dwell" className="sr-only" checked={dwell === o.v} onChange={() => setDwell(o.v)} />
-                  {o.label} <span className="text-xs text-muted">· {o.hint}</span>
-                </label>
+          {loops.length === 0 ? (
+            <IdleLoop ready={!!mine} />
+          ) : (
+            <ol className="space-y-4" aria-live="polite">
+              {loops.map((l, i) => (
+                <LoopCard key={l.swap.tx} loop={l} latest={i === 0} dwell={mine?.dwell ?? 0} />
               ))}
-            </fieldset>
-            <Button onClick={open} disabled={!isConnected || wrongChain || busy !== null}>
-              {busy === "open" ? "Opening… confirm in your wallet" : "Open demo position"}
-            </Button>
-            <p className="text-xs text-muted">
-              One transaction mints test tokens, opens a ±1.2% Uniswap v3 position in the demo pool and arms it in the vault, with you as owner. Demo
-              positions expire after an hour; the next visitor&apos;s transaction then closes yours and returns the NFT to you.
-            </p>
-          </div>
-        )}
-      </Step>
-
-      {/* Step 2: nudge */}
-      <Step n={3} title="Push the price out of range, then watch" done={loops.some((l) => l.status === "rebalanced")}>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button onClick={() => nudge(true)} disabled={!mine || busy !== null || wrongChain}>
-            {busy === "nudge" ? "Swapping…" : "Price up 3%"}
-          </Button>
-          <Button variant="secondary" onClick={() => nudge(false)} disabled={!mine || busy !== null || wrongChain}>
-            Price down 3%
-          </Button>
-          {mine && (
-            <button className="ml-auto cursor-pointer text-xs text-muted underline disabled:opacity-50" onClick={close} disabled={busy !== null}>
-              {busy === "close" ? "Closing…" : "Close position, return the NFT"}
-            </button>
+            </ol>
           )}
         </div>
-        <p className="mt-2 text-xs text-muted">
-          A single swap in the demo pool. You sign nothing after this: Lasna sees the swap, decides, and calls the vault back on Base.
-          {mine?.dwell ? " With a 30 s dwell, try a wick: push it out, then straight back, and watch Rangekeeper stand down." : ""}
-        </p>
-
-        {loops.length > 0 && (
-          <ol className="mt-5 space-y-4">
-            {loops.map((l, i) => (
-              <LoopCard key={l.swap.tx} loop={l} latest={i === 0} dwell={mine?.dwell ?? 0} />
-            ))}
-          </ol>
-        )}
-      </Step>
-
-      {msg && <p className="rounded-xl bg-surface-2 px-3 py-2 text-sm text-ink-2">{msg}</p>}
+      </div>
     </Card>
+  );
+}
+
+type HopState = "done" | "active" | "idle" | "skipped" | "refused";
+
+function IdleLoop({ ready }: { ready: boolean }) {
+  return (
+    <div>
+      <ol className="rounded-xl border border-dashed border-ring-strong p-4">
+        <HopRow state="idle" chain="Base Sepolia" title="Swap" lines={["Your nudge moves the pool's price. Rangekeeper adds nothing to it."]} />
+        <HopRow state="idle" chain="Reactive Lasna" title="Decide" lines={["react() sees the new tick, compares it with your range, and asks for a callback."]} />
+        <HopRow state="idle" chain="Base Sepolia" title="Re-centre" lines={["The vault re-checks the price, collects your fees, and mints a fresh range."]} last />
+      </ol>
+      <p className="mt-4 text-sm text-ink-2">
+        {ready ? "Your position is armed. Push the price in step 3 and each hop lands here with its transaction." : "Open a position, push the price, and each hop lands here with its transaction."}
+      </p>
+    </div>
   );
 }
 
@@ -344,7 +409,7 @@ function LoopCard({ loop: l, latest, dwell }: { loop: Loop; latest: boolean; dwe
   const loopMs = l.callback ? l.callback.ms - l.swap.ms : undefined;
   const headline: Record<LoopStatus, string> = {
     tracking: "Following the loop…",
-    rebalanced: `Re-centred ${loopMs !== undefined ? `${(loopMs / 1000).toFixed(1)} s after your swap` : ""}`,
+    rebalanced: "Re-centred, with no further signature from you",
     absorbed: "Wick absorbed: back in range before the dwell ran out, so no callback was requested and the position was left alone",
     refused: "Refused: this position has used its daily re-range budget",
     skipped: "The vault re-checked the price, found it back in range and skipped",
@@ -352,25 +417,42 @@ function LoopCard({ loop: l, latest, dwell }: { loop: Loop; latest: boolean; dwe
     superseded: "Overtaken by your next swap",
     timeout: "No answer within 4 minutes. Check the Lasna feed below",
   };
+  const decideTx = l.budget?.tx ?? l.requested?.tx ?? l.backInRange?.tx ?? l.outOfRange?.tx;
+  const recentreTx = l.callback?.tx ?? l.skipped?.tx ?? l.parked?.tx;
+  const decide: HopState = l.budget ? "refused" : l.requested || l.backInRange ? "done" : l.status === "tracking" ? "active" : "skipped";
+  const recentre: HopState = recentreTx ? (l.callback ? "done" : "skipped") : l.status === "tracking" ? (l.requested ? "active" : "idle") : "skipped";
+  const tone =
+    l.status === "rebalanced" ? "text-good-ink" : l.status === "tracking" ? "text-accent" : l.status === "refused" || l.status === "timeout" ? "text-ink" : "text-muted";
+
   return (
-    <li className={`rounded-xl border border-ring p-4 ${latest ? "" : "opacity-60"}`}>
-      <p className="mb-3 text-sm font-medium text-ink">
-        {l.status === "tracking" && <span className="mr-2 inline-block h-2 w-2 animate-pulse rounded-full bg-accent align-middle" />}
-        {headline[l.status]}
-      </p>
-      <ol className="grid gap-3 sm:grid-cols-3">
-        <Hop
+    <li className={`fade-up card rounded-xl p-4 transition-opacity ${latest ? "" : "opacity-55"}`}>
+      <div className="mb-4 flex items-start gap-3">
+        <span className={`mt-0.5 shrink-0 ${tone}`}>
+          {l.status === "tracking" ? <Spinner size={16} /> : l.status === "rebalanced" ? <IconCheck size={16} strokeWidth={2.5} /> : l.status === "refused" || l.status === "timeout" ? <IconAlert size={16} className="text-warning" /> : <IconMinus size={16} />}
+        </span>
+        <p className="min-w-0 flex-1 text-sm font-medium text-ink">{headline[l.status]}</p>
+        {loopMs !== undefined && (
+          <span className="shrink-0 text-right">
+            <span className="block font-mono text-2xl font-semibold leading-none tracking-tight text-ink tnum">{(loopMs / 1000).toFixed(1)} s</span>
+            <span className="text-[11px] text-muted">swap to re-centred</span>
+          </span>
+        )}
+      </div>
+      <ol>
+        <HopRow
+          state="done"
           chain="Base Sepolia"
-          title="1 · Swap"
+          title="Swap"
           tx={l.swap.tx}
           href={explorer.baseTx(l.swap.tx)}
           lines={[`price ${fmtPrice(priceAt(l.swap.fromTick))} → ${fmtPrice(priceAt(l.swap.toTick))}`]}
         />
-        <Hop
+        <HopRow
+          state={decide}
           chain="Reactive Lasna"
-          title="2 · Decide"
-          tx={l.budget?.tx ?? l.requested?.tx ?? l.backInRange?.tx ?? l.outOfRange?.tx}
-          href={(h) => explorer.lasnaTx(h)}
+          title="Decide"
+          tx={decideTx}
+          href={decideTx && explorer.lasnaTx(decideTx)}
           waiting={
             l.status === "tracking" && !l.requested
               ? l.outOfRange
@@ -393,11 +475,12 @@ function LoopCard({ loop: l, latest, dwell }: { loop: Loop; latest: boolean; dwe
                   : []
           }
         />
-        <Hop
+        <HopRow
+          state={recentre}
           chain="Base Sepolia"
-          title="3 · Re-centre"
-          tx={l.callback?.tx ?? l.skipped?.tx ?? l.parked?.tx}
-          href={(h) => explorer.baseTx(h)}
+          title="Re-centre"
+          tx={recentreTx}
+          href={recentreTx && explorer.baseTx(recentreTx)}
           waiting={l.status === "tracking" && l.requested ? "callback on its way…" : undefined}
           lines={
             l.callback
@@ -412,86 +495,113 @@ function LoopCard({ loop: l, latest, dwell }: { loop: Loop; latest: boolean; dwe
                   ? ["not needed"]
                   : []
           }
+          last
         />
       </ol>
     </li>
   );
 }
 
-function Hop({
+function HopRow({
+  state,
   chain,
   title,
   tx,
   href,
   lines,
   waiting,
+  last,
 }: {
+  state: HopState;
   chain: string;
   title: string;
   tx?: Hash;
-  href: string | ((h: Hash) => string);
+  href?: string;
   lines: string[];
   waiting?: string;
+  last?: boolean;
 }) {
-  const link = tx ? (typeof href === "string" ? href : href(tx)) : undefined;
+  const icon = {
+    done: (
+      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-good-wash text-good-ink">
+        <IconCheck size={13} strokeWidth={2.75} />
+      </span>
+    ),
+    active: (
+      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent-wash text-accent">
+        <Spinner size={14} />
+      </span>
+    ),
+    idle: <span className="flex h-6 w-6 items-center justify-center rounded-full border border-dashed border-ring-strong" />,
+    skipped: (
+      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-surface-2 text-muted">
+        <IconMinus size={13} />
+      </span>
+    ),
+    refused: (
+      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-warning-wash text-ink">
+        <IconAlert size={13} className="text-warning" />
+      </span>
+    ),
+  }[state];
   return (
-    <li className="min-w-0 rounded-lg bg-surface-2 p-3">
-      <p className="text-xs text-muted">{chain}</p>
-      <p className="text-sm font-medium text-ink">{title}</p>
-      {link && tx && (
-        <p className="mt-1 text-xs">
-          <Ext href={link}>{short(tx)}</Ext>
-        </p>
-      )}
-      {lines.map((t) => (
-        <p key={t} className="mt-1 text-xs text-ink-2 tnum">
-          {t}
-        </p>
-      ))}
-      {waiting && <p className="mt-1 text-xs text-muted">{waiting}</p>}
+    <li className="relative grid grid-cols-[24px_1fr] gap-x-3">
+      {!last && <span aria-hidden className="absolute bottom-0 left-[11.5px] top-7 w-px bg-hairline" />}
+      <span className="relative">{icon}</span>
+      <div className={`min-w-0 ${last ? "" : "pb-4"}`}>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <p className={`text-sm font-medium ${state === "idle" ? "text-ink-2" : "text-ink"}`}>{title}</p>
+          <span className="rounded bg-surface-2 px-1.5 py-px font-mono text-[10.5px] uppercase tracking-wide text-muted">{chain}</span>
+          {tx && href && (
+            <span className="ml-auto">
+              <TxChip href={href}>{short(tx)}</TxChip>
+            </span>
+          )}
+        </div>
+        {lines.map((t) => (
+          <p key={t} className="mt-1 text-xs leading-relaxed text-ink-2 tnum">
+            {t}
+          </p>
+        ))}
+        {waiting && <p className="mt-1 text-xs text-muted">{waiting}</p>}
+      </div>
     </li>
   );
 }
 
-function Step({ n, title, done, children }: { n: number; title: string; done?: boolean; children: React.ReactNode }) {
+function Step({
+  n,
+  title,
+  done,
+  current,
+  last,
+  children,
+}: {
+  n: number;
+  title: string;
+  done?: boolean;
+  current?: boolean;
+  last?: boolean;
+  children: React.ReactNode;
+}) {
   return (
-    <section className="grid grid-cols-[28px_1fr] gap-x-3">
+    <li className="relative grid grid-cols-[28px_1fr] gap-x-4">
+      {!last && <span aria-hidden className={`absolute bottom-0 left-[13.5px] top-9 w-px ${done ? "bg-good/50" : "bg-hairline"}`} />}
       <span
-        className={`mt-0.5 flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold ${done ? "bg-good text-white" : "border border-ring text-ink-2"}`}
+        className={`relative mt-0.5 flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold transition-colors ${
+          done ? "bg-good text-white" : current ? "bg-ink text-page" : "border border-ring-strong text-muted"
+        }`}
         aria-hidden
       >
-        {done ? "✓" : n}
+        {done ? <IconCheck size={14} strokeWidth={3} /> : n}
       </span>
-      <div className="min-w-0">
-        <h3 className="mb-2 mt-1 text-[15px] font-semibold text-ink">{title}</h3>
+      <div className={`min-w-0 ${last ? "pb-2" : "pb-8"}`}>
+        <h3 className={`mb-3 mt-1 text-[15px] font-semibold ${done || current ? "text-ink" : "text-ink-2"}`}>
+          <span className="sr-only">Step {n}{done ? ", done" : ""}: </span>
+          {title}
+        </h3>
         {children}
       </div>
-    </section>
-  );
-}
-
-function Button({
-  children,
-  onClick,
-  disabled,
-  variant = "primary",
-}: {
-  children: React.ReactNode;
-  onClick: () => void;
-  disabled?: boolean;
-  variant?: "primary" | "secondary";
-}) {
-  const cls =
-    variant === "primary"
-      ? "bg-ink text-page hover:opacity-90"
-      : "border border-ring bg-surface text-ink hover:bg-surface-2";
-  return (
-    <button
-      onClick={onClick}
-      disabled={disabled}
-      className={`cursor-pointer rounded-xl px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-40 ${cls}`}
-    >
-      {children}
-    </button>
+    </li>
   );
 }
