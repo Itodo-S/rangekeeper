@@ -4,7 +4,9 @@
 
 Entry for the Reactive Omni Buildathon, track **Set It and Forget It**.
 
-<!-- LIVE PAGE: add the URL here once deployed -->
+**Live demo:** https://rangekeeper.vercel.app &nbsp;·&nbsp; **Video (2:20):** https://youtu.be/KRLjY0vqN-k
+
+Open the live demo, connect any browser wallet on Base Sepolia, and the Try it panel takes three clicks: open a position, push the price, watch Reactive put it back.
 
 ## Why
 
