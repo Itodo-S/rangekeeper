@@ -153,3 +153,7 @@ cd ../web && npm i && npm run sync && npm run dev   # the page
 - **A lost callback waits for the next swap.** The clock is off while a request is in flight, so recovery after the 5-minute timeout needs a swap in the pool.
 - **A parked position can wait.** If a re-mint fails, the funds are kept for the owner and retried while the price stays outside the old range. If the price comes back inside it first, they sit idle until it leaves again or the owner disarms.
 - **The deployer** can withdraw the reactive contract's lREACT, which would stop the watching. They cannot touch anyone's position.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
