@@ -47,7 +47,8 @@ const noSubscription = () => () => {};
 
 export function TryIt() {
   const { address, chainId, isConnected } = useAccount();
-  const { connectors, connect, isPending: connecting, error: connectError } = useConnect();
+  const { connectors, connect, isPending: connecting, variables: connectVars, error: connectError } = useConnect();
+  const connectingUid = connecting && connectVars && "uid" in connectVars.connector ? connectVars.connector.uid : null;
   const { disconnect } = useDisconnect();
   const { switchChain, isPending: switching } = useSwitchChain();
   const { writeContractAsync } = useWriteContract();
@@ -59,7 +60,7 @@ export function TryIt() {
   const [opened, setOpened] = useState<Mine | null>(null);
   const [closedIds, setClosedIds] = useState<string[]>([]);
   const [busy, setBusy] = useState<null | "open" | "nudge" | "close">(null);
-  const [msg, setMsg] = useState<string | null>(null);
+  const [msg, setMsg] = useState<React.ReactNode>(null);
   const [loops, setLoops] = useState<Loop[]>([]);
   const tracker = useRef<AbortController | null>(null);
   const seenLasna = useRef(new Set<string>());
@@ -185,7 +186,11 @@ export function TryIt() {
       setClosedIds((ids) => [...ids, mine.positionId.toString()]);
       setOpened(null);
       setLoops([]);
-      setMsg(`Closed. The position NFT and any idle tokens are back in your wallet (tx ${short(tx)}).`);
+      setMsg(
+        <>
+          Closed. The position NFT and any idle tokens are back in your wallet (tx <Ext href={explorer.baseTx(tx)}>{short(tx)}</Ext>).
+        </>,
+      );
       qc.invalidateQueries({ queryKey: ["live"] });
     } catch (e) {
       setMsg(errText(e));
@@ -210,7 +215,11 @@ export function TryIt() {
                 onClick={() => connect({ connector: c, chainId: baseSepolia.id })}
                 disabled={connecting}
               >
-                {connecting ? "Connecting…" : announced.length ? c.name : "Connect wallet"}
+                {connectingUid === c.uid
+                  ? `Confirm in ${announced.length ? c.name : "your wallet"}…`
+                  : announced.length
+                    ? c.name
+                    : "Connect wallet"}
               </Button>
             ))}
             <span className="text-xs text-muted">
